@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PathFinder - Your Career Journey Starts Here</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background particles */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      animation: float 15s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      25% { transform: translateY(-100px) translateX(50px); }
+      50% { transform: translateY(-200px) translateX(-50px); }
+      75% { transform: translateY(-100px) translateX(100px); }
+    }
+
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 20px 80px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 40px;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    nav ul li a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transition: width 0.3s;
+    }
+
+    nav ul li a:hover::after {
+      width: 100%;
+    }
+
+    /* Main Content */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 60px 40px;
+    }
+
+    section {
+      display: none;
+      animation: fadeIn 0.6s ease;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      color: white;
+      margin-bottom: 60px;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .hero p {
+      font-size: 1.3rem;
+      opacity: 0.9;
+      margin-bottom: 40px;
+    }
+
+    .cta-button {
+      background: white;
+      color: #667eea;
+      padding: 15px 40px;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .cta-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px 30px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .card:hover {
+      transform: translateY(-15px) scale(1.02);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-icon {
+      font-size: 3rem;
+      margin-bottom: 20px;
+    }
+
+    .card h3 {
+      color: #667eea;
+      margin-bottom: 15px;
+      font-size: 1.5rem;
+    }
+
+    .card p {
+      color: #666;
+      line-height: 1.6;
+    }
+
+    /* Notes Section */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    .note-card {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s;
+      border-left: 5px solid;
+    }
+
+    .note-card:nth-child(1) { border-left-color: #ff6b6b; }
+    .note-card:nth-child(2) { border-left-color: #4ecdc4; }
+    .note-card:nth-child(3) { border-left-color: #45b7d1; }
+    .note-card:nth-child(4) { border-left-color: #f9ca24; }
+    .note-card:nth-child(5) { border-left-color: #6c5ce7; }
+    .note-card:nth-child(6) { border-left-color: #a29bfe; }
+
+    .note-card:hover {
+      transform: scale(1.05);
+    }
+
+    /* Video Section */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 30px;
+    }
+
+    .video-wrapper {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .video-wrapper iframe {
+      width: 100%;
+      height: 220px;
+      border-radius: 12px;
+      border: none;
+    }
+
+    .video-title {
+      margin-top: 15px;
+      color: #333;
+      font-weight: 600;
+    }
+
+    /* Quiz Section */
+    .quiz-container {
+      background: white;
+      border-radius: 20px;
+      padding: 50px;
+      max-width: 900px;
+      margin: 0 auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    }
+
+    .quiz-container h2 {
+      color: #667eea;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .question {
+      margin-bottom: 30px;
+    }
+
+    .question h4 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      padding: 15px 20px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .option:hover {
+      border-color: #667eea;
+      background: #f8f9ff;
+      transform: translateX(10px);
+    }
+
+    .option.selected {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px 50px;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 30px;
+      transition: all 0.3s;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .submit-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    /* Roadmap Section */
+    .roadmap-timeline {
+      position: relative;
+      padding: 40px 0;
+    }
+
+    .roadmap-timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+      transform: translateX(-50%);
+    }
+
+    .roadmap-item {
+      display: flex;
+      justify-content: flex-start;
+      padding: 20px 0;
+      position: relative;
+    }
+
+    .roadmap-item:nth-child(even) {
+      justify-content: flex-end;
+    }
+
+    .roadmap-content {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      width: 45%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    .roadmap-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px;
+      height: 20px;
+      background: white;
+      border: 4px solid #667eea;
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    /* Self Analysis */
+    .analysis-form {
+      background: white;
+      border-radius: 20px;
+      padding: 50px;
+      max-width: 800px;
+      margin: 0 auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-group label {
+      display: block;
+      color: #333;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    /* Section Headers */
+    .section-header {
+      text-align: center;
+      color: white;
+      margin-bottom: 50px;
+    }
+
+    .section-header h2 {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+    }
+
+    .section-header p {
+      font-size: 1.2rem;
+      opacity: 0.9;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      nav {
+        padding: 15px 20px;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+      }
+
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .container {
+        padding: 30px 20px;
+      }
+
+      .roadmap-timeline::before {
+        left: 20px;
+      }
+
+      .roadmap-item,
+      .roadmap-item:nth-child(even) {
+        justify-content: flex-end;
+      }
+
+      .roadmap-content {
+        width: calc(100% - 60px);
+      }
+
+      .roadmap-dot {
+        left: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+
+  <nav>
+    <div class="logo">🎯 PathFinder</div>
+    <ul>
+      <li><a href="#" onclick="showSection('home')">Home</a></li>
+      <li><a href="#" onclick="showSection('notes')">Study Notes</a></li>
+      <li><a href="#" onclick="showSection('videos')">Videos</a></li>
+      <li><a href="#" onclick="showSection('quiz')">Quiz</a></li>
+      <li><a href="#" onclick="showSection('roadmap')">Roadmap</a></li>
+      <li><a href="#" onclick="showSection('analysis')">Self Analysis</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <!-- HOME SECTION -->
+    <section id="home" class="active">
+      <div class="hero">
+        <h1>Discover Your Dream Career 🚀</h1>
+        <p>Your personalized journey to success starts here</p>
+        <button class="cta-button" onclick="showSection('analysis')">Start Your Journey</button>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-icon">📚</div>
+          <h3>Study Materials</h3>
+          <p>Access curated notes and resources for all subjects to excel in your academics</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎥</div>
+          <h3>Video Tutorials</h3>
+          <p>Learn from expert-created video content designed for visual learners</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎯</div>
+          <h3>Practice Quizzes</h3>
+          <p>Test your knowledge with interactive quizzes across multiple subjects</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🗺️</div>
+          <h3>Career Roadmaps</h3>
+          <p>Step-by-step guidance for various career paths tailored to your interests</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💡</div>
+          <h3>Self Analysis</h3>
+          <p>Discover your strengths and find careers that match your personality</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎓</div>
+          <h3>Expert Guidance</h3>
+          <p>Get personalized advice from career counselors and mentors</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTES SECTION -->
+    <section id="notes">
+      <div class="section-header">
+        <h2>Study Notes</h2>
+        <p>Comprehensive notes for all your subjects</p>
+      </div>
+      <div class="notes-grid">
+        <div class="note-card">
+          <h3>📐 Mathematics</h3>
+          <p>Algebra, Calculus, Geometry, Statistics and more with solved examples</p>
+        </div>
+        <div class="note-card">
+          <h3>🔬 Science</h3>
+          <p>Physics, Chemistry, Biology concepts explained with diagrams</p>
+        </div>
+        <div class="note-card">
+          <h3>💻 Computer Science</h3>
+          <p>Programming, Data Structures, Algorithms, and Web Development</p>
+        </div>
+        <div class="note-card">
+          <h3>📖 English</h3>
+          <p>Grammar, Literature, Writing Skills, and Communication</p>
+        </div>
+        <div class="note-card">
+          <h3>🌍 Social Studies</h3>
+          <p>History, Geography, Civics, and Economics fundamentals</p>
+        </div>
+        <div class="note-card">
+          <h3>🎨 Creative Arts</h3>
+          <p>Design, Music, Visual Arts, and Digital Media</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEOS SECTION -->
+    <section id="videos">
+      <div class="section-header">
+        <h2>Video Tutorials</h2>
+        <p>Learn with engaging video content</p>
+      </div>
+      <div class="video-grid">
+        <div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe>
+          <div class="video-title">Introduction to Career Planning</div>
+        </div>
+        <div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe>
+          <div class="video-title">How to Choose the Right Stream</div>
+        </div>
+        <div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe>
+          <div class="video-title">Study Tips for Success</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ SECTION -->
+    <section id="quiz">
+      <div class="quiz-container">
+        <h2>Test Your Knowledge 🧠</h2>
+        <div class="question">
+          <h4>1. What is your preferred learning style?</h4>
+          <div class="options">
+            <div class="option" onclick="selectOption(this)">Visual (learning through seeing)</div>
+            <div class="option" onclick="selectOption(this)">Auditory (learning through hearing)</div>
+            <div class="option" onclick="selectOption(this)">Kinesthetic (learning through doing)</div>
+            <div class="option" onclick="selectOption(this)">Reading/Writing</div>
+          </div>
+        </div>
+        <div class="question">
+          <h4>2. Which subject interests you the most?</h4>
+          <div class="options">
+            <div class="option" onclick="selectOption(this)">Science & Technology</div>
+            <div class="option" onclick="selectOption(this)">Arts & Humanities</div>
+            <div class="option" onclick="selectOption(this)">Business & Commerce</div>
+            <div class="option" onclick="selectOption(this)">Mathematics</div>
+          </div>
+        </div>
+        <div class="question">
+          <h4>3. What kind of work environment do you prefer?</h4>
+          <div class="options">
+            <div class="option" onclick="selectOption(this)">Creative and flexible</div>
+            <div class="option" onclick="selectOption(this)">Structured and organized</div>
+            <div class="option" onclick="selectOption(this)">Collaborative and social</div>
+            <div class="option" onclick="selectOption(this)">Independent and quiet</div>
+          </div>
+        </div>
+        <button class="submit-btn" onclick="submitQuiz()">Submit Quiz</button>
+      </div>
+    </section>
+
+    <!-- ROADMAP SECTION -->
+    <section id="roadmap">
+      <div class="section-header">
+        <h2>Career Roadmaps</h2>
+        <p>Your path to success, step by step</p>
+      </div>
+      <div class="roadmap-timeline">
+        <div class="roadmap-item">
+          <div class="roadmap-content">
+            <h3>🎯 Grade 9-10: Foundation</h3>
+            <p>Focus on building strong fundamentals. Explore different subjects to understand your interests. Maintain good grades and develop study habits.</p>
+          </div>
+          <div class="roadmap-dot"></div>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-content">
+            <h3>📚 Grade 11-12: Specialization</h3>
+            <p>Choose your stream (Science/Commerce/Arts). Start preparing for entrance exams. Participate in extracurricular activities and competitions.</p>
+          </div>
+          <div class="roadmap-dot"></div>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-content">
+            <h3>🎓 Undergraduate: Skill Development</h3>
+            <p>Pursue your degree with focus. Build practical skills through internships and projects. Network with professionals in your field.</p>
+          </div>
+          <div class="roadmap-dot"></div>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-content">
+            <h3>💼 Career Launch: First Steps</h3>
+            <p>Apply for jobs or higher studies. Continue learning and upskilling. Build your professional portfolio and brand.</p>
+          </div>
+          <div class="roadmap-dot"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SELF ANALYSIS SECTION -->
+    <section id="analysis">
+      <div class="section-header">
+        <h2>Self Analysis</h2>
+        <p>Discover your strengths and ideal career path</p>
+      </div>
+      <div class="analysis-form">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" placeholder="Enter your full name">
+        </div>
+        <div class="form-group">
+          <label>Current Grade/Class</label>
+          <select>
+            <option>Select your grade</option>
+            <option>Grade 9</option>
+            <option>Grade 10</option>
+            <option>Grade 11</option>
+            <option>Grade 12</option>
+            <option>Undergraduate</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Your Interests</label>
+          <textarea rows="3" placeholder="What subjects or activities do you enjoy?"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Your Strengths</label>
+          <textarea rows="3" placeholder="What are you naturally good at?"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Career Goals</label>
+          <textarea rows="3" placeholder="What are your dream careers or aspirations?"></textarea>
+        </div>
+        <button class="submit-btn" onclick="analyzeProfile()">Analyze My Profile</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Create animated particles
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.width = Math.random() * 60 + 20 + 'px';
+        particle.style.height = particle.style.width;
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 15 + 's';
+        particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+        container.appendChild(particle);
+      }
+    }
+
+    // Show section
+    function showSection(sectionId) {
+      const sections = document.querySelectorAll('section');
+      sections.forEach(section => section.classList.remove('active'));
+      document.getElementById(sectionId).classList.add('active');
+    }
+
+    // Select quiz option
+    function selectOption(element) {
+      const options = element.parentElement.children;
+      Array.from(options).forEach(opt => opt.classList.remove('selected'));
+      element.classList.add('selected');
+    }
+
+    // Submit quiz
+    function submitQuiz() {
+      const selected = document.querySelectorAll('.option.selected').length;
+      if (selected < 3) {
+        alert('Please answer all questions!');
+      } else {
+        alert('🎉 Great job! Your results show you have a balanced approach to learning. We recommend exploring careers in Technology, Creative Arts, or Business Management based on your responses.');
+      }
+    }
+
+    // Analyze profile
+    function analyzeProfile() {
+      const inputs = document.querySelectorAll('.analysis-form input, .analysis-form textarea, .analysis-form select');
+      let filled = true;
+      inputs.forEach(input => {
+        if (!input.value) filled = false;
+      });
+      
+      if (!filled) {
+        alert('Please fill all fields to get your personalized analysis!');
+      } else {
+        alert('✨ Analysis Complete!\n\nBased on your profile, here are your top 3 career recommendations:\n\n1. Software Engineer\n2. Data Scientist\n3. Product Manager\n\nCheck your email for a detailed report!');
+      }
+    }
+
+    // Initialize
+    createParticles();
+  </script>
+</body>
+</html>
